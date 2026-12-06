@@ -38,6 +38,5 @@ How the port differs from the original, and what the tests check. Usage is in [R
 
 - `--evolve` and `--emit-c` accept non-isotropic MAP rules (the census itself rejects them); they are used by the tests.
 - Speed table in README.md measured 2026-10-22 on an otherwise idle M4 Pro.
-- **Optional dependency:** `tests/test_rules.py` and `tests/test_engine.py` use casim (a separate Python simulator
-  that follows Golly, not included in this repository) as the reference parser and simulator. Without it they
-  print a skip message and only `tests/kat.sh` checks anything. Replacing it needs another independent Golly-compatible INT/MAP implementation.
+- `tests/test_rules.py` and `tests/test_engine.py` use casim (a separate Python simulator that follows Golly,
+  bundled in `life-misc/lib/`) as the reference parser and simulator. `CASIM=/path` points them at another copy.

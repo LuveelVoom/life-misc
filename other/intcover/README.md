@@ -11,7 +11,7 @@ python3 intcover.py 15 15 --hint run.txt --time 300 --out best.rle
 ```
 
 `intcover.py` needs ortools (pandas is stubbed out; ortools imports it without using it).
-It checks each solution itself, and with casim if that's available (`CASIM=/path`): for each
+It checks each solution itself, and with casim (a separate simulator): for each
 transition T, the rule containing only T must leave a live cell after one step.
 
 ## Results (2026-10-31, 10 threads/processes)

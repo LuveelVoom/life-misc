@@ -7,8 +7,7 @@ A patch P on a finite domain D is self-forcing (Törmä–Salo) if every y with 
 y|D = P, checked as UNSAT over y on D dilated by one cell. A still life containing one can't
 arise from anything without it.
 
-Needs python3 with `python-sat` and NumPy, and casim for rule tables (looked for at
-`../../casim`, or set `CASIM`). `verify.py` and `verify_goe.py` also need kissat. Cells are
+Needs python3 with `python-sat` and NumPy. `verify.py` and `verify_goe.py` also need kissat. Cells are
 (row, column) with rows growing downwards; neighbourhood bits are in MAP order (NW 256 … SE 1).
 
 ```

@@ -10,7 +10,7 @@ With --generated it also builds and checks the fixed-rule (make RULE=...) path f
 import os, random, subprocess, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "..")
-sys.path.insert(0, os.environ.get("CASIM", os.path.join(ROOT, "..", "..", "casim")))
+sys.path.insert(0, os.environ.get("CASIM", os.path.join(ROOT, "..", "lib")))
 import numpy as np
 try:
     import casim as C

@@ -7,7 +7,7 @@ neighbourhood), so this is a finite UNSAT check over y on D+.
 Cells are (r, c) = (row, column); row grows down. MAP index: NW 256 ... SE 1, centre 16.
 """
 import os, sys
-sys.path.insert(0, os.environ.get("CASIM", os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../casim")))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../lib"))
 import casim as C
 from pysat.solvers import Solver
 

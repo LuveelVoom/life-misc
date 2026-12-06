@@ -1,5 +1,5 @@
 #!/bin/sh
-# Known-answer tests, about a minute. Needs python3 with pysat and numpy, casim, kissat.
+# Known-answer tests, about a minute. Needs python3 with pysat and numpy, kissat.
 cd "$(dirname "$0")"
 set -e
 fail() { echo "FAIL: $*"; exit 1; }

@@ -3,7 +3,7 @@ wrong 9-bit neighbourhood (no cube cover), table from casim.
 Input: text picture, 'o' live, '.' dead, space = unspecified; '#' lines ignored. Section selectable
 by --section N (0-based picture block separated by '#' lines). --unflip r,c flips one cell back."""
 import sys, subprocess, tempfile, os, argparse
-sys.path.insert(0, os.environ.get("CASIM", os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../casim")))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../lib"))
 import casim as C
 ap = argparse.ArgumentParser(); ap.add_argument("rule"); ap.add_argument("file")
 ap.add_argument("--section", type=int, default=0); ap.add_argument("--unflip")

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""minirule against casim (an independent Golly-compatible simulator). Optional: skipped
-when casim isn't found (set CASIM=/path/to/casim-folder). Checks rule tables and canonical
+"""minirule against casim (an independent Golly-compatible simulator). CASIM=/path/to/folder
+overrides the bundled copy. Checks rule tables and canonical
 names on random INT rules written in several spellings, one-generation steps on random
 soups, periods, and RLE reading."""
 import os
@@ -11,7 +11,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import minirule as M  # noqa: E402
 
-CASIM = os.environ.get("CASIM", os.path.join(HERE, "..", "..", "..", "casim"))
+CASIM = os.environ.get("CASIM", os.path.join(HERE, "..", "..", "lib"))
 sys.path.insert(0, CASIM)
 try:
     import casim as C

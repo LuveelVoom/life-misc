@@ -17,8 +17,8 @@ SE 1; x right, y down.
 """
 import argparse, itertools, os, sys, time
 
-# Optional independent check with casim (a separate simulator); skipped if it isn't found.
-CASIM = os.environ.get("CASIM", os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "casim"))
+# Independent check with casim (a separate simulator).
+CASIM = os.environ.get("CASIM", os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "lib"))
 OFFS = [(dx, dy) for dy in (-1, 0, 1) for dx in (-1, 0, 1)]   # MSB first
 LETTERS = {0: "", 1: "ce", 2: "cekain", 3: "cekainyqjr", 4: "cekainyqjrtwz",
            5: "cekainyqjr", 6: "cekain", 7: "ce", 8: ""}

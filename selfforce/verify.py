@@ -7,7 +7,7 @@ lines starting with '#' ignored). Checks:
 usage: verify.py RULE FILE"""
 import sys, subprocess, tempfile, os
 import numpy as np
-sys.path.insert(0, os.environ.get("CASIM", os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../casim")))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../lib"))
 import casim as C
 
 rule, fn = sys.argv[1], sys.argv[2]
