@@ -17,6 +17,7 @@ One-off research and small tools.
 | Folder | What it is |
 |---|---|
 | [`agar-density/`](other/agar-density) | Computer-assisted work on the conjecture that every oscillating agar has density at most 1/2: LP bounds (≈0.5146 for 3×4 windows), an exclusion theorem with an exact certificate, and strip certificates. Write-up in `writeup/`, scripts in `scripts/`. Not yet independently checked. |
+| [`ascii-rle/`](other/ascii-rle) | Text as RLE: a 5×7 font with a chosen pattern per pixel, spacing and rule, and a check that the copies don't interact. |
 | [`doublerule/`](other/doublerule) | Writes Double[rule] rule trees (two independent copies of a Life-like or INT rule, as in DoubleB3S23). |
 | [`intcover/`](other/intcover) | Smallest pattern containing all 102 INT transitions (annealer plus CP-SAT). Best so far: 68 cells in 15×15, `results/best.rle`. |
 | [`lightcone/`](other/lightcone) | Life seen by a moving observer, with information travelling at a finite speed c. Open `life-lightcone.html`. |
