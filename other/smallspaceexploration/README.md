@@ -7,8 +7,8 @@ transition (list in `rulespace.py`).
 | Path | What it is |
 |---|---|
 | `rulespace.py` | Rule IDs ↔ Hensel strings ↔ MAP tables, and the driver for `soupclass`. `python3 rulespace.py --help` |
-| `soupclass.c` | Soup engine that classifies each rule (built as `./soupclass`, found next to the script) |
-| `test_rulespace.py`, `test_engine.py` | Tests |
+| `soupclass.c` | Soup engine that classifies each rule (`cc -O3 -o soupclass soupclass.c -lm -lpthread`; found next to the script) |
+| `test_rulespace.py [NTLIFE_RS]`, `test_engine.py` | Tests. With the path of `ntlife.rs` from AlephAlpha/ca-rules, the first also compares the Hensel classes with it |
 | `results/` | Runs: `explosiveness_100` (100 random rules), `noB3rB4i` (16384 rules without B3r/B4i), `noB3rB4i_variety` |
 
 Output goes to `--out NAME` (`NAME.md` + `NAME.csv`) in the current folder, so run from

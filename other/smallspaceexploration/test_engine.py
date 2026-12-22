@@ -1,5 +1,5 @@
 # Compare soupclass -D (tile engine) with a full-grid numpy reference, same MAP convention.
-import subprocess, sys, random, numpy as np
+import os, subprocess, sys, random, numpy as np
 import rulespace as R
 def ref(tab, cells, N, gens, erase=0):
     g = np.zeros((N, N), np.int32)
@@ -19,6 +19,8 @@ def run(tab, N, gens, seed=7, w=16, d=50, erase=0):
     out = subprocess.run(["./soupclass", "-D", "-g", str(gens), "-N", str(N), "-s", str(seed), "-w", str(w), "-d", str(d), "-E", str(erase)],
                          input="x " + R.table_hex(tab) + "\n", capture_output=True, text=True, check=True).stdout.split("\n")
     return {tuple(map(int, l.split())) for l in out if l and not l.startswith("end")}
+os.chdir(os.path.dirname(os.path.abspath(__file__)))
+if not os.path.exists("soupclass"): sys.exit("build it first: cc -O3 -o soupclass soupclass.c -lm -lpthread")
 N = 128; fails = 0
 rng = random.Random(3)
 tests = []
@@ -33,10 +35,12 @@ for name, tab in tests:
         for e in (0, 1):
             a, b = run(tab, N, gens, erase=e), ref(tab, init, N, gens, erase=e)
             if a != b: fails += 1; print("MISMATCH", name, gens, e, len(a), len(b))
-    print(name, "ok" if True else "", len(init), len(a))
+    print(name, len(init), len(a))
 # asymmetric single-step orientation check: one cell at NE of an empty centre, rule born iff idx==64
 t = [0]*512; t[64] = 1
 a = subprocess.run(["./soupclass", "-D", "-g", "1", "-N", "32", "-w", "1", "-d", "100", "-s", "1", "-E", "0"],
                    input="x " + R.table_hex(t) + "\n", capture_output=True, text=True).stdout
 print("NE-only rule, single cell at (16,16) ->", a.split("\n")[0], "(expect 15 17: cell born SW of the seed)")
+if a.split("\n")[0].split() != ["15", "17"]: fails += 1
 print("FAILS", fails)
+sys.exit(fails > 0)

@@ -1,0 +1,43 @@
+# goe_flip B3/S23-a5 .oooo../.oo..o./o.o..oo/...oooo/o.ooo../oo..o../oo...oo/ 24; flip (12, 12); crop rows 2-21 cols 1-22
+# patch (blank = unspecified)
+           ooo o..ooo 
+ .oooo...oooo ..oooo. 
+ ooo..o.ooo..o.ooo..o 
+o..o..oo..o..oo..o..o 
+o...oooo...oooo...ooo 
+oooo...oooo...oooo...o
+ o..o..oo..o..oo..o..o
+.o..ooo.o..ooo.o..ooo.
+..oooo...oooo...oooo .
+.ooo..o.ooo..o.ooo..o.
+o..o..oo..oo.oo..o..oo
+ ...oooo...oooo...oooo
+oooo...oooo...oooo...o
+oo..o..oo..o..oo..o.. 
+  ..ooo.o..ooo.o..ooo 
+ .oooo...oooo...oooo. 
+ ooo..o.ooo..o.ooo..o 
+   o..oo..o..oo..o .oo
+    oooo...oooo...oooo
+   o...oooo.    o     
+# full window
+.o..ooo.o..ooo.o..ooo.
+..oooo...oooo...oooo..
+.ooo..o.ooo..o.ooo..o.
+o..o..oo..o..oo..o..oo
+o...oooo...oooo...oooo
+oooo...oooo...oooo...o
+oo..o..oo..o..oo..o..o
+.o..ooo.o..ooo.o..ooo.
+..oooo...oooo...oooo..
+.ooo..o.ooo..o.ooo..o.
+o..o..oo..oo.oo..o..oo
+o...oooo...oooo...oooo
+oooo...oooo...oooo...o
+oo..o..oo..o..oo..o..o
+.o..ooo.o..ooo.o..ooo.
+..oooo...oooo...oooo..
+.ooo..o.ooo..o.ooo..o.
+o..o..oo..o..oo..o..oo
+o...oooo...oooo...oooo
+oooo...oooo...oooo...o
