@@ -26,13 +26,17 @@ weight (weight 128 for ≤ 4 cells down to 3 for 12 cells).
 ```
 make                           # transcensus-int (Apple clang + Homebrew libomp)
 ./transcensus-int -r B2-a3/S23 -j 10 > out.rle 2> log.txt
-make fixed RULE=B2-a3/S23      # transcensus-int-B2-a3_S23: about 3x faster, only runs that rule
+make fixed RULE=B2-a3/S23      # optional: a standalone transcensus-int-B2-a3_S23 that only runs that rule
 ./transcensus-int --help
 ```
 
 Options: `-r` rule, `-n` settled soups, `-t` report threshold, `-g` generations, `-a/-b/-c` the thresholds
-above, `-k` key pattern store size, `-s` seed, `-j` threads, `-l FILE` plain list.
+above, `-k` key pattern store size, `-s` seed, `-j` threads, `-l FILE` plain list, `--generic` (below).
 Defaults are the original's constants.
+
+Runs of 50,000 settled soups or more compile a build for the rule (about a second), kept in `build/auto-*` and reused
+by any later run of that rule. It is about 3× faster and gives the same output. If compiling fails, or with
+`--generic`, the generic engine runs instead.
 
 Output on stdout is the original's: a `Key pattern N, count = C:` line per reported pattern, then one
 LifeHistory RLE with the precursors in state 1 and their counts written above them in state 4.
@@ -46,12 +50,11 @@ per reported pattern instead: count, tab, the precursor as a one-line RLE body.
 | original, B3/S23, 200k settled, 1 thread | 13.5 s |
 | generic build, B3/S23, 1 thread | 44.9 s |
 | generic build, B3/S23, `-j 10` | 6.6 s |
-| `make fixed`, B3/S23, 1 thread | 14.8 s |
-| generic / fixed, B3-cnqy4z/S23-a4i, 20k settled, 1 thread | 3.2 s / 0.9 s |
+| build for the rule, B3/S23, 1 thread | 14.8 s |
+| generic / build for the rule, B3-cnqy4z/S23-a4i, 20k settled, 1 thread | 3.2 s / 0.9 s |
 
-Single runs, so expect a few percent of noise. `make fixed` builds a version for one rule only, about 3× faster
-than the generic build. The full default census (10M settled) takes about 11 minutes
-single-threaded for Life with the original or the fixed build.
+Single runs, so expect a few percent of noise. The full default census (10M settled) takes about 11 minutes
+single-threaded for Life with the original or a build for the rule.
 
 **Watch the settle rate** in the progress lines (`Testing soup N, M used`). In rules whose soups rarely drop
 to ≤ 12 cells within 256 generations, almost nothing settles. B2-a3/S23 settled 1,325 of 18.6M soups in

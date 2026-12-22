@@ -3,12 +3,25 @@
 // and the same LifeHistory output. With the default rule B3/S23 and default options the output matches the original exactly.
 // Additions: a rule option, command-line versions of the constants, deterministic multithreading and a plain RLE list output
 
+#ifndef _GNU_SOURCE
+	#define _GNU_SOURCE
+#endif
+
 #include <stdlib.h>
 #include <inttypes.h>
 #include <memory.h>
 #include <time.h>
 #include <string.h>
 #include <stdio.h>
+
+#ifndef RULE_GENERATED
+	#include <unistd.h>
+	#include <sys/stat.h>
+	#include <sys/wait.h>
+	#ifdef __APPLE__
+		#include <mach-o/dyld.h>
+	#endif
+#endif
 
 #ifdef _OPENMP
 	#include <omp.h>
@@ -345,6 +358,7 @@ static __not_inline void print_usage (void)
 		"  -s SEED   seed the soup generator (default: the original fixed state)\n"
 		"  -j N      threads (default 1). Output does not depend on the thread count\n"
 		"  -l FILE   also write a plain list: count, then the chosen min pattern as RLE in the census rule\n"
+		"  --generic    don't switch to a build compiled for the rule (see README.md)\n"
 		"  --rule-info  print the parsed rule (MAP string, BDD size) and exit\n"
 		"  --evolve G   test mode: read an RLE from stdin, place its top-left cell at (0, 0) of the census grid,\n"
 		"               run G generations with the census engine and print the result as cells \"x y\" (any rule without B0)\n"
@@ -634,12 +648,97 @@ static __not_inline int evolve_test (s64 gens)
 	return TRUE;
 }
 
+#ifndef RULE_GENERATED
+
+// Shorter runs than this only use a fixed-rule build that already exists: compiling one takes longer than it saves
+#define AUTO_FIXED_MIN_SOUPS 50000
+
+// Continues in a build of this program fixed to the rule (same output, about 3x faster), compiling it first if needed.
+// Builds are kept as build/auto-<hash of the rule table>. Returns only if that isn't possible; the generic engine then runs
+static __not_inline void run_fixed_build (char **argv, const u8 *table)
+{
+	char dir [2048];
+	#ifdef __APPLE__
+		char raw [2048];
+		char real [4096];
+		uint32_t raw_size = sizeof (raw);
+		if (_NSGetExecutablePath (raw, &raw_size) != 0 || !realpath (raw, real) || strlen (real) >= sizeof (dir))
+			return;
+		strcpy (dir, real);
+	#else
+		ssize_t len = readlink ("/proc/self/exe", dir, sizeof (dir) - 1);
+		if (len <= 0)
+			return;
+		dir [len] = '\0';
+	#endif
+
+	struct stat self_stat;
+	if (stat (dir, &self_stat) != 0)
+		return;
+	char *slash = strrchr (dir, '/');
+	if (!slash)
+		return;
+	*slash = '\0';
+
+	u64 hash = 0xcbf29ce484222325ull;
+	s32 ix;
+	for (ix = 0; ix < 512; ix++)
+		hash = (hash ^ table [ix]) * 0x100000001b3ull;
+
+	char name [64];
+	char exe [2200];
+	snprintf (name, sizeof (name), "build/auto-%016" PRIx64, hash);
+	snprintf (exe, sizeof (exe), "%s/%s", dir, name);
+
+	// Older than this executable: built from older sources
+	struct stat exe_stat;
+	if (stat (exe, &exe_stat) != 0 || exe_stat.st_mtime < self_stat.st_mtime)
+	{
+		if (used_soup_cnt < AUTO_FIXED_MIN_SOUPS)
+			return;
+
+		char map [90];
+		char map_arg [128];
+		char out_arg [128];
+		char tmp [2300];
+		Rule_map_string (table, map);
+		snprintf (map_arg, sizeof (map_arg), "MAP=%s", map);
+		snprintf (out_arg, sizeof (out_arg), "OUT=%s.%ld", name, (long) getpid ());
+		snprintf (tmp, sizeof (tmp), "%s.%ld", exe, (long) getpid ());
+
+		fprintf (stderr, "Compiling a build for this rule...\n");
+		fflush (NULL);
+		pid_t pid = fork ();
+		if (pid == 0)
+		{
+			dup2 (STDERR_FILENO, STDOUT_FILENO);
+			execlp ("make", "make", "-s", "-C", dir, "auto-fixed", map_arg, out_arg, (char *) NULL);
+			_exit (127);
+		}
+		int status = 0;
+		// Renamed when complete, so another run never starts a half-written file
+		if (pid < 0 || waitpid (pid, &status, 0) != pid || !WIFEXITED (status) || WEXITSTATUS (status) != 0 || rename (tmp, exe) != 0)
+		{
+			unlink (tmp);
+			fprintf (stderr, "That failed; continuing with the generic engine\n");
+			return;
+		}
+	}
+
+	fflush (NULL);
+	execv (exe, argv);
+	fprintf (stderr, "Couldn't start %s; continuing with the generic engine\n", exe);
+}
+
+#endif
+
 int main (int argc, char **argv)
 {
 	const char *rule_string = "B3/S23";
 	const char *list_file_name = NULL;
 	int rule_info = FALSE;
 	int emit_c = FALSE;
+	int generic = FALSE;
 	s64 evolve_gens = -1;
 	int seeded = FALSE;
 	s64 seed = 0;
@@ -666,6 +765,11 @@ int main (int argc, char **argv)
 		if (strcmp (a, "--emit-c") == 0)
 		{
 			emit_c = TRUE;
+			continue;
+		}
+		if (strcmp (a, "--generic") == 0)
+		{
+			generic = TRUE;
 			continue;
 		}
 		if (strcmp (a, "--rule-info") == 0)
@@ -773,6 +877,13 @@ int main (int argc, char **argv)
 		return EXIT_FAILURE;
 	}
 	
+	#ifndef RULE_GENERATED
+		if (!generic)
+			run_fixed_build (argv, table);
+	#else
+		(void) generic;
+	#endif
+
 	if (seeded)
 	{
 		u64 x = (u64) seed;

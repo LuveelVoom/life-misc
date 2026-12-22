@@ -12,6 +12,9 @@ How the port differs from the original, and what the tests check. Usage is in [R
   evaluated bitsliced, one node at a time over 32 rows (vectorised by clang).
   `make fixed` writes the BDD as straight-line C instead (`--emit-c`), which is close to the original's
   hand-written Life adder.
+- **Automatic builds:** `run_fixed_build` (generic executable only) runs `make auto-fixed` into a temporary name, renames it to
+  `build/auto-<FNV-1a of the rule table>` and `execv`s it with the same arguments. The name is a hash because MAP strings that
+  differ only in case would collide on macOS. A build older than `transcensus-int` itself is recompiled.
 - **Bit order:** in a grid word bit 63 is the leftmost cell, so `w >> 1` gives each cell's west neighbour.
   Rule table index is Golly MAP order (NW 256 … SE 1).
 - **Threads:** the main thread draws soups from the generator in the original order, chunks of 4096 run in
@@ -32,7 +35,7 @@ How the port differs from the original, and what the tests check. Usage is in [R
   `--generated` repeats it for the `make fixed` path. A planted NW/NE swap fails 74 of 108 cases.
 - `kat.sh`: known answers. B3/S23 must equal the unmodified original byte for byte (200k soups, built from
   `orig/` with smaller constants in a temp dir). The INT runs must give the recorded output digests with
-  -j 1, -j 10 and the fixed-rule build.
+  -j 1, -j 10 and the fixed-rule build. The automatic build must equal `--generic`, both when compiled and when reused.
 
 ## Notes
 

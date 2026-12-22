@@ -19,6 +19,12 @@ fixed: transcensus-int
 	./transcensus-int -r '$(RULE)' --emit-c > 'build/rule-$(NAME).h'
 	$(CC) $(CFLAGS) $(OMPFLAGS) -I. -DRULE_GENERATED='"build/rule-$(NAME).h"' transcensus-int.c -o 'transcensus-int-$(NAME)' $(OMPLIBS) -lm
 
+# Used by transcensus-int itself, which compiles and keeps a build per rule (build/auto-*)
+auto-fixed:
+	@mkdir -p build
+	@trap 'rm -f "$(OUT).h"' EXIT; ./transcensus-int -r '$(MAP)' --emit-c > '$(OUT).h' && \
+	$(CC) $(CFLAGS) $(OMPFLAGS) -I. -DRULE_GENERATED='"$(OUT).h"' transcensus-int.c -o '$(OUT)' $(OMPLIBS) -lm
+
 # Single-threaded build without OpenMP
 transcensus-int-serial: transcensus-int.c lib/*.c
 	$(CC) $(CFLAGS) transcensus-int.c -o $@ -lm
@@ -31,4 +37,4 @@ clean:
 	rm -f transcensus-int transcensus-int-serial tc-orig transcensus-int-*
 	rm -rf build
 
-.PHONY: all clean fixed
+.PHONY: all clean fixed auto-fixed
