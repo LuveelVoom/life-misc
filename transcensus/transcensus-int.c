@@ -356,7 +356,7 @@ static __not_inline void print_usage (void)
 		"  -c N      distinct populations below 96 needed before the key pattern is taken (default 4)\n"
 		"  -k N      key pattern store size; the run stops early and reports if it fills (default 2000000)\n"
 		"  -s SEED   seed the soup generator (default: the original fixed state)\n"
-		"  -j N      threads (default 1). Output does not depend on the thread count\n"
+		"  -j N      threads (default 0: all cores but one). Output does not depend on the thread count\n"
 		"  -l FILE   also write a plain list: count, then the chosen min pattern as RLE in the census rule\n"
 		"  --generic    don't switch to a build compiled for the rule (see README.md)\n"
 		"  --rule-info  print the parsed rule (MAP string, BDD size) and exit\n"
@@ -742,7 +742,7 @@ int main (int argc, char **argv)
 	s64 evolve_gens = -1;
 	int seeded = FALSE;
 	s64 seed = 0;
-	s64 thread_cnt = 1;
+	s64 thread_cnt = 0;
 
 	s32 arg_ix;
 	for (arg_ix = 1; arg_ix < argc; arg_ix++)
@@ -800,7 +800,7 @@ int main (int argc, char **argv)
 			case 'b': ok = parse_s64_arg (v, 1, MAX_STATS_POP, &n); state_b_pop_threshold = n; break;
 			case 'c': ok = parse_s64_arg (v, 1, MAX_STATS_POP, &n); state_c_unique_pop_threshold = n; break;
 			case 's': ok = parse_s64_arg (v, 0, INT64_MAX, &seed); seeded = TRUE; break;
-			case 'j': ok = parse_s64_arg (v, 1, 256, &thread_cnt); break;
+			case 'j': ok = parse_s64_arg (v, 0, 256, &thread_cnt); break;
 			default: ok = FALSE; break;
 		}
 
@@ -818,7 +818,18 @@ int main (int argc, char **argv)
 		return EXIT_FAILURE;
 	}
 
-	#ifndef _OPENMP
+	#ifdef _OPENMP
+		if (thread_cnt == 0)
+		{
+			thread_cnt = omp_get_num_procs () - 1;
+			if (thread_cnt < 1)
+				thread_cnt = 1;
+			if (thread_cnt > 256)
+				thread_cnt = 256;
+		}
+	#else
+		if (thread_cnt == 0)
+			thread_cnt = 1;
 		if (thread_cnt > 1)
 		{
 			fprintf (stderr, "Built without OpenMP; running with 1 thread\n");

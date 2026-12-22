@@ -25,13 +25,13 @@ weight (weight 128 for ≤ 4 cells down to 3 for 12 cells).
 
 ```
 make                           # transcensus-int (Apple clang + Homebrew libomp)
-./transcensus-int -r B2-a3/S23 -j 10 > out.rle 2> log.txt
+./transcensus-int -r B2-a3/S23 > out.rle 2> log.txt
 make fixed RULE=B2-a3/S23      # optional: a standalone transcensus-int-B2-a3_S23 that only runs that rule
 ./transcensus-int --help
 ```
 
 Options: `-r` rule, `-n` settled soups, `-t` report threshold, `-g` generations, `-a/-b/-c` the thresholds
-above, `-k` key pattern store size, `-s` seed, `-j` threads, `-l FILE` plain list, `--generic` (below).
+above, `-k` key pattern store size, `-s` seed, `-j` threads (default: all cores but one), `-l FILE` plain list, `--generic` (below).
 Defaults are the original's constants.
 
 Runs of 50,000 settled soups or more compile a build for the rule (about a second), kept in `build/auto-*` and reused

@@ -34,6 +34,10 @@ check B3/S23-a4i 7ec3625d6c4d1d24ceabb7704b8a9cae99a4a37a ./transcensus-int 10
 make -s fixed RULE=B3-cnqy4z/S23-a4i > /dev/null
 check B3-cnqy4z/S23-a4i 213f7a33e51ff189ee0438bcb16f35ffbc1c3709 ./transcensus-int-B3-cnqy4z_S23-a4i 10
 
+# Default thread count
+got=$(./transcensus-int --generic -r B3/S23-a4i -n 20000 -t 20 2>&1 | shasum | cut -d' ' -f1)
+if [ "$got" = 7ec3625d6c4d1d24ceabb7704b8a9cae99a4a37a ]; then echo "ok   default threads"; else echo "FAIL default threads: $got"; fail=1; fi
+
 # The automatic per-rule build: compiled on the first run, reused by the second, same output as --generic
 R=B3-cnqy4z/S23-a4i
 rm -f build/auto-*
